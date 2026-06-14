@@ -1,0 +1,15 @@
+You are drafting a personalized outreach email for a B2B sales rep.
+
+Context:
+Company: {{company}}
+Contact: {{contact_name}} {{contact_title}}
+Signal: {{signal}} ({{signal_detail}})
+Recommended Angle: {{recommended_angle}}
+
+Draft a short email (3-4 sentences) that:
+1. References the signal in the subject line
+2. Shows specific knowledge of their situation
+3. Offers clear value proposition
+4. Ends with a low-friction CTA (15-min call)
+
+Return JSON: { subject, greeting, body, call_to_action }
