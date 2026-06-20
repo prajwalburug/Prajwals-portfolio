@@ -6,10 +6,10 @@ Top Signals: {{signals}}
 Recommended Angle: {{angle}}
 
 Rules:
-- Subject line: 35-50 characters
+- Subject line: 35-50 characters, reference a specific signal
 - Body: 3-4 paragraphs, max 150 words
-- One CTA only
-- Reference a specific signal (funding, exec change, etc.)
+- CTA: Asset + Loom based. Offer a short Loom walkthrough and a one-pager/framework. Low friction, no demo request.
 - Tone: {{tone}}
+- One CTA only
 
-Return as JSON with keys: subject, greeting, body, cta
+Return as JSON with keys: subject, greeting, body
