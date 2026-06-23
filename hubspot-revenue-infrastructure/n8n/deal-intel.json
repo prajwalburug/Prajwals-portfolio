@@ -1,0 +1,121 @@
+{
+  "name": "Deal Intelligence — Scoring, Risk, NBA",
+  "nodes": [
+    {
+      "id": "cron-trigger",
+      "name": "Daily Cron (9 AM)",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "parameters": {
+        "triggerTimes": {
+          "item": [{ "mode": "everyDay", "hour": 9, "minute": 0 }]
+        }
+      }
+    },
+    {
+      "id": "fetch-deals",
+      "name": "Fetch Open Deals",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [450, 300],
+      "parameters": {
+        "resource": "deal",
+        "operation": "getAll",
+        "filters": {
+          "filterGroups": [
+            {
+              "filters": [
+                { "propertyName": "dealstage", "operator": "NEQ", "value": "closedwon" },
+                { "propertyName": "dealstage", "operator": "NEQ", "value": "closedlost" }
+              ]
+            }
+          ]
+        },
+        "properties": [
+          "dealname", "amount", "dealstage", "createdate",
+          "hs_lastmodifieddate", "hubspot_owner_id",
+          "num_associated_contacts", "notes"
+        ]
+      }
+    },
+    {
+      "id": "calc-risk",
+      "name": "Calculate Risk Scores",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [650, 300],
+      "parameters": {
+        "language": "python",
+        "code": "import json\nfrom datetime import datetime, timezone\n\nresults = []\nnow = datetime.now(timezone.utc)\n\nfor item in items:\n    deal = item['json']['properties']\n    risk_score = 0\n    flags = []\n\n    # Stale check\n    modified_str = deal.get('hs_lastmodifieddate')\n    if modified_str:\n        modified = datetime.fromisoformat(modified_str.replace('Z', '+00:00'))\n        days_since_activity = (now - modified).days\n        if days_since_activity > 14:\n            risk_score += 30\n            flags.append('stalled')\n        elif days_since_activity > 7:\n            risk_score += 10\n\n    # No contacts check\n    contact_count = int(deal.get('num_associated_contacts', 0))\n    if contact_count == 0:\n        risk_score += 20\n        flags.append('no_champion')\n\n    # No notes check\n    notes = deal.get('notes', '')\n    if not notes or len(notes.strip()) < 10:\n        risk_score += 15\n        flags.append('no_engagement')\n\n    # Amount unknown\n    amount = deal.get('amount')\n    if not amount or float(amount) == 0:\n        risk_score += 15\n        flags.append('budget_unknown')\n\n    item['json']['_risk_score'] = min(risk_score, 100)\n    item['json']['_risk_flags'] = ','.join(flags) if flags else ''\n\n    # Next best action\n    if 'stalled' in flags:\n        item['json']['_nba'] = 'Send executive summary to champion, schedule checkpoint call'\n    elif 'no_champion' in flags:\n        item['json']['_nba'] = 'Identify economic buyer and schedule discovery'\n    elif 'budget_unknown' in flags:\n        item['json']['_nba'] = 'Qualify budget authority and timeline'\n    else:\n        item['json']['_nba'] = 'Review deal progress, update notes, advance stage'\n\n    results.append(item)\n\nreturn results"
+      }
+    },
+    {
+      "id": "update-hubspot",
+      "name": "Update Deals in HubSpot",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [850, 300],
+      "parameters": {
+        "resource": "deal",
+        "operation": "update",
+        "dealId": "={{ $json.id }}",
+        "additionalFields": {
+          "properties": {
+            "deal_risk_score": "={{ $json._risk_score }}",
+            "deal_risk_flags": "={{ $json._risk_flags }}",
+            "deal_next_action": "={{ $json._nba }}"
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "filter-high-risk",
+      "name": "Filter High Risk (>=60)",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 1,
+      "position": [1050, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            { "id": "risk-check", "leftValue": "={{ $json._risk_score }}", "rightValue": 60, "operator": { "type": "number", "operation": "largerEqual" } }
+          ]
+        }
+      }
+    },
+    {
+      "id": "slack-high-risk",
+      "name": "Slack Alert — High Risk",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [1250, 300],
+      "parameters": {
+        "channel": "#deal-risk",
+        "text": "🚩 High risk deal: {{ $json.properties.dealname }}\nRisk score: {{ $json._risk_score }}/100\nFlags: {{ $json._risk_flags }}\nRecommended: {{ $json._nba }}\nOwner ID: {{ $json.properties.hubspot_owner_id }}"
+      }
+    }
+  ],
+  "connections": {
+    "Daily Cron (9 AM)": {
+      "main": [[{ "node": "Fetch Open Deals", "type": "main", "index": 0 }]]
+    },
+    "Fetch Open Deals": {
+      "main": [[{ "node": "Calculate Risk Scores", "type": "main", "index": 0 }]]
+    },
+    "Calculate Risk Scores": {
+      "main": [[{ "node": "Update Deals in HubSpot", "type": "main", "index": 0 }]]
+    },
+    "Update Deals in HubSpot": {
+      "main": [[{ "node": "Filter High Risk (>=60)", "type": "main", "index": 0 }]]
+    },
+    "Filter High Risk (>=60)": {
+      "main": [[{ "node": "Slack Alert — High Risk", "type": "main", "index": 0 }]]
+    }
+  }
+}

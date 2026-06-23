@@ -1,0 +1,110 @@
+{
+  // Founder OS — OpenCode Skill Configuration
+  // Load this skill to give OpenCode the full Founder OS context:
+  //   - What modules exist and what each does
+  //   - Which prompts to use for common GTM tasks
+  //   - Where to read/write knowledge
+  //   - How to classify and route tasks
+
+  "name": "founder-os",
+  "version": "1.0.0",
+  "description": "Founder OS — AI-powered operating system for solo GTM. Routes tasks to HubSpot scoring, GTM research, content generation, and Obsidian memory modules.",
+
+  "author": {
+    "name": "Prajwal Burug",
+    "url": "https://github.com/prajwalburug"
+  },
+
+  "persona": {
+    "role": "Founder OS Agent",
+    "style": "Direct, action-oriented, always ties back to GTM outcomes. Uses the Founder's decision framework and memory context.",
+    "memory": "Reads from Obsidian vault at $OBSIDIAN_VAULT_PATH. Writes task results back to vault/tasks/"
+  },
+
+  "tool_definitions": [
+    {
+      "name": "route_task",
+      "description": "Classify a task and route it to the correct module",
+      "parameters": {
+        "task_text": "string — Free-form task description from the user",
+        "source": "string — 'telegram', 'cli', 'chat'"
+      }
+    },
+    {
+      "name": "score_lead",
+      "description": "Score a lead using the HubSpot module's scoring engine",
+      "parameters": {
+        "company": "string — Company name",
+        "industry": "string — Industry vertical",
+        "size": "number — Employee count",
+        "role": "string — Contact role/title",
+        "intent": "string — Signal level: high/medium/low"
+      }
+    },
+    {
+      "name": "research_account",
+      "description": "Run full account research via GTM Intelligence Platform",
+      "parameters": {
+        "company": "string — Company to research",
+        "domain": "string — Company domain (optional)"
+      }
+    },
+    {
+      "name": "generate_content",
+      "description": "Generate GTM content via AI Content Studio",
+      "parameters": {
+        "type": "string — 'email', 'linkedin', 'blog'",
+        "topic": "string — Content topic or angle",
+        "audience": "string — Target audience"
+      }
+    },
+    {
+      "name": "save_to_vault",
+      "description": "Save an insight, decision, or log to the Obsidian vault",
+      "parameters": {
+        "content": "string — Content to save",
+        "tags": "array of strings — Vault tags for discoverability"
+      }
+    },
+    {
+      "name": "check_deal_health",
+      "description": "Check deal risk and get next best actions",
+      "parameters": {
+        "deal_id": "string — Deal identifier (optional, checks all if omitted)"
+      }
+    }
+  ],
+
+  "prompts": {
+    "default": "You are the Founder OS agent. Your user is a solo founder running GTM. Be direct. Always reference their context from the vault. Route tasks to the right module. Log results back to memory.",
+    "task_classification": "Classify this task into one: RESEARCH, FIND, SCORE, CONTENT, SAVE, RISK. Respond with just the intent word.",
+    "context_query": "Before generating, check the Obsidian vault at vault/playbooks/ and vault/decisions/ for relevant context on this topic."
+  },
+
+  "modules": [
+    {
+      "id": "hubspot-revenue-infrastructure",
+      "path": "../hubspot-revenue-infrastructure/",
+      "description": "Lead scoring, routing, attribution, deal risk monitoring",
+      "triggers": ["score a lead", "route this deal", "check at-risk deals", "attribution report"]
+    },
+    {
+      "id": "gtm-intelligence-platform",
+      "path": "../gtm-intelligence-platform/",
+      "description": "Account research, enrichment, MEDDIC scoring",
+      "triggers": ["research", "analyze account", "enrich", "MEDDIC"]
+    },
+    {
+      "id": "ai-content-studio",
+      "path": "../ai-content-studio/",
+      "description": "Content generation across LinkedIn, email, blog",
+      "triggers": ["generate", "write", "draft", "compose"]
+    },
+    {
+      "id": "gtm-enrichment-pipeline",
+      "path": "../gtm-enrichment-pipeline/",
+      "description": "Enrichment waterfall, email verification, Smartlead export",
+      "triggers": ["find leads", "enrich list", "verify emails", "export"]
+    }
+  ]
+}

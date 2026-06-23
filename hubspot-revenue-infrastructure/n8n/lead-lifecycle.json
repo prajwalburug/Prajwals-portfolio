@@ -1,0 +1,166 @@
+{
+  "name": "Lead Lifecycle — Ingestion, Scoring, Routing",
+  "nodes": [
+    {
+      "id": "hubspot-webhook",
+      "name": "HubSpot Contact Created",
+      "type": "n8n-nodes-base.hubspotTrigger",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "parameters": {
+        "events": ["contact.creation"],
+        "object": "contact"
+      }
+    },
+    {
+      "id": "enrich-contact",
+      "name": "Enrich Contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [450, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.clearbit.com/v2/combined/find?email={{$json.properties.email}}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer {{ $env.CLEARBIT_API_KEY }}" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ai-scorer",
+      "name": "AI Lead Scorer (Python)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [650, 300],
+      "parameters": {
+        "language": "python",
+        "code": "import json\n\n# The enrich data and webhook payload come as input\ncontact = items[0].json\n\nenrich = contact.get('enrich', {})\n\n# ICP Fit (0-100)\nrole_score = {'CEO': 100, 'CTO': 100, 'VP': 100, 'Director': 80, 'Manager': 60}.get(\n    contact.get('properties', {}).get('jobtitle', ''), 30\n)\ncompany_size = enrich.get('company', {}).get('employees', 0)\nsize_score = 100 if 50 <= company_size <= 500 else 80 if company_size <= 2000 else 30\nindustry = enrich.get('company', {}).get('industry', '')\ntarget_industries = ['saas', 'technology', 'software', 'fintech']\nindustry_score = 100 if any(i in industry.lower() for i in target_industries) else 30\n\nicp_fit = int(role_score * 0.35 + size_score * 0.35 + industry_score * 0.30)\n\n# Intent Signal (0-100)\npage = contact.get('properties', {}).get('hs_analytics_last_url', '')\nintent_signal = (\n    100 if any(p in page for p in ['/demo', '/pricing', '/trial']) else\n    60 if any(p in page for p in ['/features', '/case-studies']) else\n    20\n)\n\n# Engagement (0-100)\nemail_opens = int(contact.get('properties', {}).get('hs_email_open', 0))\nengagement = 100 if email_opens > 5 else 60 if email_opens > 0 else 20\n\n# Composite\nweights = {'icp': 0.40, 'intent': 0.25, 'engagement': 0.20, 'enrichment': 0.15}\nenrichment_bonus = 50  # placeholder; real enrichment data would score this\n\ncomposite = int(\n    icp_fit * weights['icp'] +\n    intent_signal * weights['intent'] +\n    engagement * weights['engagement'] +\n    enrichment_bonus * weights['enrichment']\n)\n\nitem['json']['_score'] = composite\nitem['json']['_score_icp'] = icp_fit\nitem['json']['_score_intent'] = intent_signal\nitem['json']['_score_engagement'] = engagement\n\nreturn items"
+      }
+    },
+    {
+      "id": "routing-rules",
+      "name": "Routing Rules",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [850, 300],
+      "parameters": {
+        "dataType": "number",
+        "value1": "={{ $json._score }}",
+        "rules": {
+          "rules": [
+            { "value1": 80, "output": 0 },  "Enterprise -> Closer",
+            { "value1": 60, "output": 1 },  "Mid-market -> Setter"
+          ]
+        },
+        "fallbackOutput": 2
+      }
+    },
+    {
+      "id": "route-closer",
+      "name": "Route to Closer Pipeline",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [1050, 150],
+      "parameters": {
+        "resource": "deal",
+        "operation": "create",
+        "additionalFields": {
+          "properties": {
+            "dealname": "={{ $json.properties.firstname + ' ' + $json.properties.lastname + ' - ' + $json.properties.company }}",
+            "dealstage": "qualifiedtobuy",
+            "pipeline": "default",
+            "hubspot_owner_id": "={{ $json._owner_id }}"
+          }
+        }
+      }
+    },
+    {
+      "id": "route-setter",
+      "name": "Route to Setter Pipeline",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [1050, 300],
+      "parameters": {
+        "resource": "deal",
+        "operation": "create",
+        "additionalFields": {
+          "properties": {
+            "dealname": "={{ $json.properties.firstname + ' ' + $json.properties.lastname + ' - ' + $json.properties.company }}",
+            "dealstage": "appointmentscheduled",
+            "pipeline": "default",
+            "hubspot_owner_id": "={{ $json._owner_id }}"
+          }
+        }
+      }
+    },
+    {
+      "id": "route-nurture",
+      "name": "Route to Nurture",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [1050, 450],
+      "parameters": {
+        "resource": "contact",
+        "operation": "update",
+        "contactId": "={{ $json.id }}",
+        "additionalFields": {
+          "properties": {
+            "hs_lead_status": "OPEN",
+            "hs_analytics_source": "={{ $json.properties.hs_analytics_source }}"
+          }
+        }
+      }
+    },
+    {
+      "id": "slack-alert-hot",
+      "name": "Slack Alert — Hot Lead",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [1250, 150],
+      "parameters": {
+        "channel": "#leads-hot",
+        "text": "🔥 Hot lead: {{ $json.properties.firstname }} {{ $json.properties.lastname }} from {{ $json.properties.company }} (score: {{ $json._score }})\nPage: {{ $json.properties.hs_analytics_last_url }}\nAssigned to: {{ $json._owner_name }}"
+      }
+    },
+    {
+      "id": "slack-alert-setter",
+      "name": "Slack Alert — Setter Lead",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [1250, 300],
+      "parameters": {
+        "channel": "#leads-setter",
+        "text": "📞 New setter lead: {{ $json.properties.firstname }} {{ $json.properties.lastname }}, {{ $json.properties.company }} (score: {{ $json._score }})\nAssigned to: {{ $json._owner_name }}"
+      }
+    }
+  ],
+  "connections": {
+    "HubSpot Contact Created": {
+      "main": [[{ "node": "Enrich Contact", "type": "main", "index": 0 }]]
+    },
+    "Enrich Contact": {
+      "main": [[{ "node": "AI Lead Scorer (Python)", "type": "main", "index": 0 }]]
+    },
+    "AI Lead Scorer (Python)": {
+      "main": [[{ "node": "Routing Rules", "type": "main", "index": 0 }]]
+    },
+    "Routing Rules": {
+      "main": [
+        [{ "node": "Route to Closer Pipeline", "type": "main", "index": 0 }],
+        [{ "node": "Route to Setter Pipeline", "type": "main", "index": 0 }],
+        [{ "node": "Route to Nurture", "type": "main", "index": 0 }]
+      ]
+    },
+    "Route to Closer Pipeline": {
+      "main": [[{ "node": "Slack Alert — Hot Lead", "type": "main", "index": 0 }]]
+    },
+    "Route to Setter Pipeline": {
+      "main": [[{ "node": "Slack Alert — Setter Lead", "type": "main", "index": 0 }]]
+    }
+  }
+}

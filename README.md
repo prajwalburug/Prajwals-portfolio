@@ -12,6 +12,8 @@ I build go-to-market systems that turn fragmented tools, messy data, and manual 
 | 2 | **AI Content Studio** | Research · Generation · Repurposing · Brand Compilation | Inconsistent brand voice across LinkedIn, email, and blog | Obsidian · Python · Firecrawl · n8n · Claude/ChatGPT | [`ai-content-studio/`](./ai-content-studio) |
 | 3 | **GTM Intelligence Platform** | Account Research + Deal Intelligence (MEDDIC) | MCP-native AI agents for revenue intelligence | Python · MCP · Claude · PostgreSQL · Clay · Gong | [`gtm-intelligence-platform/`](./gtm-intelligence-platform) |
 | 4 | **GTM Enrichment Pipeline** | Enrichment Waterfall · Email Verification · Scoring · Smartlead Export | Find and enrich decision-makers at B2B SaaS companies for cold outbound | Python · n8n · Clay/Smartlead/Million Verifier patterns | [`gtm-enrichment-pipeline/`](./gtm-enrichment-pipeline) |
+| 5 | **HubSpot Revenue Infrastructure** | Lead Scoring · Routing · Attribution · Deal Risk | Day-to-day lead triage, deal monitoring, and fulfillment handoff for solo founders | HubSpot API · n8n · Python · MCP Bridge | [`hubspot-revenue-infrastructure/`](./hubspot-revenue-infrastructure) |
+| 6 | **Founder OS — Second Brain** | Task Orchestration · Memory Vault · Telegram Bot · Skill System | Zero-cost AI operating system connecting Obsidian, GitHub, OpenCode, Composio, and Telegram into one knowledge layer | Obsidian · GitHub · OpenCode · Composio · Telegram · Python | [`founder-os/`](./founder-os) |
 
 ### 1. Wati AI-First GTM Engine
 
@@ -140,6 +142,70 @@ Smartlead CSV
 **Tech Stack:** Python 3 · n8n · Clay/Smartlead/Million Verifier (design patterns)
 
 ➡️ [Full case study →](./gtm-enrichment-pipeline)
+
+### 5. HubSpot Revenue Infrastructure
+
+**The Problem:** Solo founders waste 11-15 hours per week on GTM busywork — manually triaging leads, scrubbing deal pipelines, building attribution reports, and chasing fulfillment handoffs. Without a system, every decision requires hunting through 3+ tools.
+
+**What We Built:** A HubSpot-native module that handles the tedious day-to-day GTM tasks for solo founders — lead scoring, routing, attribution, deal risk monitoring, and fulfillment handoff.
+
+| Capability | What It Does | Time Saved |
+|------------|-------------|------------|
+| **Lead Scoring + Routing** | 4-dimension AI scorer (ICP/Intent/Engagement/Enrichment), 6 priority routing rules, owner assignment with capacity check | 3-4 hrs/wk |
+| **Deal Risk Monitoring** | Daily cron scores all open deals, flags risk factors, generates next-best-actions | 2-3 hrs/wk |
+| **Attribution** | Position-based model (first 40% / middle 20% / last 40%), campaign ROI tracking | 2-3 hrs/wk |
+| **Fulfillment Handoff** | Auto-ticket creation on Closed Won, full deal context attached | 2 hrs/wk |
+| **Outbound Signals** | Signal detection → enrichment → route to sequence | 2-3 hrs/wk |
+
+**How It Works:**
+```
+Inbound lead ──► 4-dimension scorer (0-100) ──► 6 priority rules ──► 
+Route to closer/setter/partner/nurture ──► Log to Routing Log ──► Slack alert
+```
+
+**Tech Stack:** HubSpot API · n8n · Python 3 · MCP Bridge · Slack
+
+<span class="tag">HubSpot</span> <span class="tag">Lead Scoring</span> <span class="tag">n8n</span> <span class="tag">MCP</span> <span class="tag">Solo Founder</span> <span class="tag">Attribution</span>
+
+➡️ [Full case study →](./hubspot-revenue-infrastructure)
+
+### 6. Founder OS — Second Brain
+
+**The Problem:** Context-switching between 12 tools. CRM here, notes there, Slack scattered, email everywhere. Every decision requires 15 minutes of hunting for information you already have. Most GTM stacks cost $500+/month before you've closed a single deal.
+
+**What We Built:** A zero-cost AI operating system that connects company knowledge, CRM context, meeting notes, workflows, goals, and operational memory into a single knowledge layer — using only open-source and free-tier infrastructure.
+
+| Layer | Tool | What It Does |
+|-------|------|-------------|
+| **Knowledge Base** | Obsidian | Connected markdown vault, graph view, local-first |
+| **Cloud Sync** | GitHub | Version control, backup, portable |
+| **Context Engine** | OpenCode | AI agent with skill system, tool definitions, prompt library |
+| **Tool Bridge** | Composio (free tier) | Connects Telegram → code modules, external APIs |
+| **Chat Interface** | Telegram + BotFather | Mobile-first task entry, /task commands |
+| **Execution** | Python 3 | Standalone scripts, all modules —demo mode |
+
+**How It Works:**
+```
+/ "find fintech Series A leads using HubSpot"
+  → Intent classifier: FIND
+  → Orchestrator: Enrichment Pipeline module
+  → Mock execution (3 leads found: TechFlow, CloudScale, DataBridge)
+  → Result returned to Telegram
+  → Full log written to Obsidian vault/tasks/
+```
+
+**Why It Works:**
+- **Zero software cost** — every tool is free-tier or open-source
+- **Local-first** — knowledge lives in markdown files, not a proprietary database
+- **Composable** — each module operates independently, add/remove without breaking the system
+- **Chat-native** — Telegram is already on your phone. No dashboard. Type a task, get a result.
+- **Self-improving** — every task writes back to the vault. The system compounds over time.
+
+**Tech Stack:** Obsidian · GitHub · OpenCode · Composio (free) · Telegram · Python 3
+
+<span class="tag">Second Brain</span> <span class="tag">Zero-Cost</span> <span class="tag">Obsidian</span> <span class="tag">OpenCode</span> <span class="tag">Telegram</span> <span class="tag">Composio</span>
+
+➡️ [Full case study →](./founder-os)
 
 ---
 

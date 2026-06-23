@@ -1,0 +1,147 @@
+{
+  "name": "Sales to Fulfillment Handoff",
+  "nodes": [
+    {
+      "id": "deal-won-trigger",
+      "name": "Deal Closed Won",
+      "type": "n8n-nodes-base.hubspotTrigger",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "parameters": {
+        "events": ["deal.creation"],
+        "object": "deal"
+      }
+    },
+    {
+      "id": "check-stage",
+      "name": "Check Stage = Closed Won",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 1,
+      "position": [450, 300],
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            { "leftValue": "={{ $json.properties.dealstage }}", "rightValue": "closedwon", "operator": { "type": "string", "operation": "equal" } }
+          ]
+        }
+      }
+    },
+    {
+      "id": "get-deal-details",
+      "name": "Get Full Deal Details",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [650, 300],
+      "parameters": {
+        "resource": "deal",
+        "operation": "get",
+        "dealId": "={{ $json.id }}",
+        "properties": [
+          "dealname", "amount", "description", "hubspot_owner_id",
+          "deal_risk_score", "deal_next_action"
+        ]
+      }
+    },
+    {
+      "id": "get-associated",
+      "name": "Get Assoc. Company + Contacts",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [850, 300],
+      "parameters": {
+        "resource": "deal",
+        "operation": "get",
+        "dealId": "={{ $json.id }}",
+        "additionalFields": {
+          "associations": ["contacts", "company"]
+        }
+      }
+    },
+    {
+      "id": "create-ticket",
+      "name": "Create Fulfillment Ticket",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [1050, 300],
+      "parameters": {
+        "resource": "ticket",
+        "operation": "create",
+        "additionalFields": {
+          "properties": {
+            "hs_ticket_priority": "high",
+            "hs_pipeline": "fulfillment",
+            "hs_pipeline_stage": "on_deck"
+          }
+        },
+        "associations": {
+          "associations": [
+            { "type": "deal", "dealId": "={{ $json.id }}" },
+            { "type": "contact", "contactId": "={{ $json.associations.contacts.results[0].id }}" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "update-deal",
+      "name": "Link Ticket to Deal",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [1250, 300],
+      "parameters": {
+        "resource": "deal",
+        "operation": "update",
+        "dealId": "={{ $json.id }}",
+        "additionalFields": {
+          "properties": {
+            "fulfillment_ticket_id": "={{ $json.id }}"
+          }
+        }
+      }
+    },
+    {
+      "id": "slack-fulfillment",
+      "name": "Slack — Fulfillment Assigned",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [1450, 300],
+      "parameters": {
+        "channel": "#fulfillment",
+        "text": "📦 New fulfillment ticket created\nDeal: {{ $json.properties.dealname }}\nAmount: ${{ $json.properties.amount }}\nTicket: {{ $json.id }}\nCloser: Owner ID {{ $json.properties.hubspot_owner_id }}"
+      }
+    },
+    {
+      "id": "slack-closer",
+      "name": "Slack — Closer Notified",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [1450, 450],
+      "parameters": {
+        "channel": "#sales-wins",
+        "text": "🎉 Deal passed to fulfillment: {{ $json.properties.dealname }}\n${{ $json.properties.amount }} — Ticket created"
+      }
+    }
+  ],
+  "connections": {
+    "Deal Closed Won": {
+      "main": [[{ "node": "Check Stage = Closed Won", "type": "main", "index": 0 }]]
+    },
+    "Check Stage = Closed Won": {
+      "main": [[{ "node": "Get Full Deal Details", "type": "main", "index": 0 }]]
+    },
+    "Get Full Deal Details": {
+      "main": [[{ "node": "Get Assoc. Company + Contacts", "type": "main", "index": 0 }]]
+    },
+    "Get Assoc. Company + Contacts": {
+      "main": [[{ "node": "Create Fulfillment Ticket", "type": "main", "index": 0 }]]
+    },
+    "Create Fulfillment Ticket": {
+      "main": [[{ "node": "Link Ticket to Deal", "type": "main", "index": 0 }]]
+    },
+    "Link Ticket to Deal": {
+      "main": [
+        [{ "node": "Slack — Fulfillment Assigned", "type": "main", "index": 0 }],
+        [{ "node": "Slack — Closer Notified", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}
