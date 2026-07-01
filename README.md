@@ -6,14 +6,15 @@ I build go-to-market systems that turn fragmented tools, messy data, and manual 
 
 ## Case Studies
 
-| # | Project | Workflows | Problem | Tech | Code |
-|--|---------|-----------|---------|------|------|
-| 1 | **Wati AI-First GTM Engine** | Lead Lifecycle · Pipeline Intelligence · Outbound Detection | Scaling revenue without scaling headcount for a 16K+ customer WhatsApp platform | HubSpot · n8n · Python · LLM · Clay · SQL | [`wati-gtm-engine/`](./wati-gtm-engine) |
-| 2 | **AI Content Studio** | Research · Generation · Repurposing · Brand Compilation | Inconsistent brand voice across LinkedIn, email, and blog | Obsidian · Python · Firecrawl · n8n · Claude/ChatGPT | [`ai-content-studio/`](./ai-content-studio) |
-| 3 | **GTM Intelligence Platform** | Account Research + Deal Intelligence (MEDDIC) | MCP-native AI agents for revenue intelligence | Python · MCP · Claude · PostgreSQL · Clay · Gong | [`gtm-intelligence-platform/`](./gtm-intelligence-platform) |
-| 4 | **GTM Enrichment Pipeline** | Enrichment Waterfall · Email Verification · Scoring · Smartlead Export | Find and enrich decision-makers at B2B SaaS companies for cold outbound | Python · n8n · Clay/Smartlead/Million Verifier patterns | [`gtm-enrichment-pipeline/`](./gtm-enrichment-pipeline) |
-| 5 | **HubSpot Revenue Infrastructure** | Lead Scoring · Routing · Attribution · Deal Risk | Day-to-day lead triage, deal monitoring, and fulfillment handoff for solo founders | HubSpot API · n8n · Python · MCP Bridge | [`hubspot-revenue-infrastructure/`](./hubspot-revenue-infrastructure) |
-| 6 | **Founder OS — Second Brain** | Task Orchestration · Memory Vault · Telegram Bot · Skill System | Zero-cost AI operating system connecting Obsidian, GitHub, OpenCode, Composio, and Telegram into one knowledge layer | Obsidian · GitHub · OpenCode · Composio · Telegram · Python | [`founder-os/`](./founder-os) |
+| # | Type | Project | Workflows | Problem | Tech | Code |
+|--|------|---------|-----------|---------|------|------|
+| 1 | Infrastructure | **Wati AI-First GTM Engine** | Lead Lifecycle · Pipeline Intelligence · Outbound Detection | Scaling revenue without scaling headcount for a 16K+ customer WhatsApp platform | HubSpot · n8n · Python · LLM · Clay · SQL | [`wati-gtm-engine/`](./wati-gtm-engine) |
+| 2 | Infrastructure | **AI Content Studio** | Research · Generation · Repurposing · Brand Compilation | Inconsistent brand voice across LinkedIn, email, and blog | Obsidian · Python · Firecrawl · n8n · Claude/ChatGPT | [`ai-content-studio/`](./ai-content-studio) |
+| 3 | Infrastructure | **GTM Intelligence Platform** | Account Research + Deal Intelligence (MEDDIC) | MCP-native AI agents for revenue intelligence | Python · MCP · Claude · PostgreSQL · Clay · Gong | [`gtm-intelligence-platform/`](./gtm-intelligence-platform) |
+| 4 | Infrastructure | **GTM Enrichment Pipeline** | Enrichment Waterfall · Email Verification · Scoring · Smartlead Export | Find and enrich decision-makers at B2B SaaS companies for cold outbound | Python · n8n · Clay/Smartlead/Million Verifier patterns | [`gtm-enrichment-pipeline/`](./gtm-enrichment-pipeline) |
+| 5 | Infrastructure | **HubSpot Revenue Infrastructure** | Lead Scoring · Routing · Attribution · Deal Risk | Day-to-day lead triage, deal monitoring, and fulfillment handoff for solo founders | HubSpot API · n8n · Python · MCP Bridge | [`hubspot-revenue-infrastructure/`](./hubspot-revenue-infrastructure) |
+| 6 | ⚡ Live Built & Used | **Founder OS — Second Brain** | Task Orchestration · Memory Vault · Telegram Bot · Skill System | Zero-cost AI operating system connecting Obsidian, GitHub, OpenCode, Composio, and Telegram into one knowledge layer | Obsidian · GitHub · OpenCode · Composio · Telegram · Python | [`founder-os/`](./founder-os) |
+| 7 | ⚡ Live Campaign | **Outbound Campaigns** | Founder-Led Outbound · Agency Lead Gen · AI Personalization · Infrastructure Setup | Three live cold email campaigns from infrastructure to copy to team management | Apollo · Clay · Instantly · Icemail · Google Workspace · Microsoft 365 · Python | [`campaigns/`](./campaigns) |
 
 ### 1. Wati AI-First GTM Engine
 
@@ -206,6 +207,30 @@ Route to closer/setter/partner/nurture ──► Log to Routing Log ──► Sl
 <span class="tag">Second Brain</span> <span class="tag">Zero-Cost</span> <span class="tag">Obsidian</span> <span class="tag">OpenCode</span> <span class="tag">Telegram</span> <span class="tag">Composio</span>
 
 ➡️ [Full case study →](./founder-os)
+
+### 7. Outbound Campaigns
+
+**The Problem:** Outbound campaigns fail before they start when the fundamentals are wrong -- weak lists kill deliverability, generic copy kills replies, and no infrastructure means emails land in spam. Most SDRs can write emails. Few can own the full stack from infrastructure to copy to team management.
+
+**What We Ran:** Three live campaigns demonstrating full-stack outbound capability:
+
+| Campaign | Target | Volume | Result | Key Skill |
+|----------|--------|--------|--------|-----------|
+| [Founder-Led Outbound](./campaigns/founder-led-outbound) | B2B SaaS founders, US market | ~2,500 emails | 30+ qualified discovery calls | Content-based personalization |
+| [Agency Lead Gen](./campaigns/agency-lead-gen) | Agency owners + service businesses | 10-12K emails | Consistent booking via 5-setter team | Infrastructure + team management |
+| [AI Personalization Workflow](./campaigns/ai-personalization-workflow) | Multi-industry | Built once, reused across campaigns | Reduced manual research time 80% | Enrichment-to-personalization pipeline |
+
+**Why It Works:**
+- Infrastructure-first approach: Google/MS/Azure mailboxes, automated SPF/DKIM/DMARC, pre-warmed pools -- deliverability handled before a single email is sent
+- Personalization by system, not heroics: enrichment data feeds personalization templates, not manual LinkedIn stalking
+- Closed-loop optimization: reply analysis and setter feedback feed back into list building and copywriting
+- Team leverage: 5 setters managed through structured list handoff, enrichment QA, and booking consistency workflows
+
+**Tech Stack:** Apollo · Clay · Instantly · Icemail · Google Workspace · Microsoft 365 · Python
+
+<span class="tag">Cold Email</span> <span class="tag">Clay</span> <span class="tag">Instantly</span> <span class="tag">Icemail</span> <span class="tag">Deliverability</span> <span class="tag">Team Management</span>
+
+➡️ [Full case studies →](./campaigns)
 
 ---
 
