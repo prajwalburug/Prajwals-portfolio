@@ -1,4 +1,4 @@
-# GTM Portfolio: Engineering Revenue Systems
+# GTM Portfolio: AI Growth Systems
 
 **Every system here, I first did by hand.**
 
