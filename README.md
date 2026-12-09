@@ -1,14 +1,24 @@
-# GTM Portfolio — Engineering Revenue Systems
+# GTM Portfolio: Engineering Revenue Systems
 
-I build go-to-market systems that turn fragmented tools, messy data, and manual workflows into automated, intelligent revenue engines. This portfolio documents those systems — end-to-end architecture, runnable code, and the thinking behind each design.
+**Every system here, I first did by hand.**
 
+I started in 2020 writing Facebook ads, then moved into sales: Instagram DMs and hand-recorded Looms, one prospect at a time. Then cold email infrastructure I set up myself (domains, mailboxes, SPF, DKIM, DMARC, warm-up), run with a team of 5 setters. Then GTM engineering. Now AI-first growth and production AI agents.
+
+This portfolio is the systems version of that work: end-to-end architecture, runnable code, and the thinking behind each design.
+
+## How I think
+1. **Do it by hand first, then build the system.** AI doesn't fix a process you don't understand. It scales one you do.
+2. **Clean plumbing before clever copy.** The best message dies in spam.
+3. **Relevance beats personalisation tokens.** Knowing the prospect's real problem outperformed ten variables.
+4. **ICP clarity beats list size.** My worst campaign tried to fix three problems for too many people.
+5. **Governed agents.** Every agent has a demo mode, a dry-run mode, and a short list of what it must never touch.
 ---
 
 ## Case Studies
 
 | # | Type | Project | Workflows | Problem | Tech | Code |
 |--|------|---------|-----------|---------|------|------|
-| 1 | Infrastructure | **Wati AI-First GTM Engine** | Lead Lifecycle · Pipeline Intelligence · Outbound Detection | Scaling revenue without scaling headcount for a 16K+ customer WhatsApp platform | HubSpot · n8n · Python · LLM · Clay · SQL | [`wati-gtm-engine/`](./wati-gtm-engine) |
+| 1 | Sample build | **Wati AI-First GTM Engine** | Lead Lifecycle · Pipeline Intelligence · Outbound Detection | Scaling revenue without scaling headcount for a 16K+ customer WhatsApp platform | HubSpot · n8n · Python · LLM · Clay · SQL | [`wati-gtm-engine/`](./wati-gtm-engine) |
 | 2 | Infrastructure | **AI Content Studio** | Research · Generation · Repurposing · Brand Compilation | Inconsistent brand voice across LinkedIn, email, and blog | Obsidian · Python · Firecrawl · n8n · Claude/ChatGPT | [`ai-content-studio/`](./ai-content-studio) |
 | 3 | Infrastructure | **GTM Intelligence Platform** | Account Research + Deal Intelligence (MEDDIC) | MCP-native AI agents for revenue intelligence | Python · MCP · Claude · PostgreSQL · Clay · Gong | [`gtm-intelligence-platform/`](./gtm-intelligence-platform) |
 | 4 | Infrastructure | **GTM Enrichment Pipeline** | Enrichment Waterfall · Email Verification · Scoring · Smartlead Export | Find and enrich decision-makers at B2B SaaS companies for cold outbound | Python · n8n · Clay/Smartlead/Million Verifier patterns | [`gtm-enrichment-pipeline/`](./gtm-enrichment-pipeline) |
@@ -17,6 +27,8 @@ I build go-to-market systems that turn fragmented tools, messy data, and manual 
 | 7 | ⚡ Live Campaign | **Outbound Campaigns** | Founder-Led Outbound · Agency Lead Gen · AI Personalization · Infrastructure Setup | Three live cold email campaigns from infrastructure to copy to team management | Apollo · Clay · Instantly · Icemail · Google Workspace · Microsoft 365 · Python | [`campaigns/`](./campaigns) |
 
 ### 1. Wati AI-First GTM Engine
+
+> **Sample build.** A self-directed design exercise using Wati as the example company. Not a client engagement, and not affiliated with Wati.
 
 **The Problem:** Wati (16,000+ customers, 190+ countries) needed to scale revenue without adding headcount. Lead triage was manual, pipeline health was reactive, and outbound was spray-and-pray. Fragmented tools meant data lived in silos.
 

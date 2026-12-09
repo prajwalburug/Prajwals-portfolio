@@ -2,6 +2,8 @@
 
 **Automated lead lifecycle · Pipeline intelligence · AI-powered outbound detection**
 
+> **Sample build.** A self-directed design exercise using Wati as the example company. Not a client engagement, and not affiliated with Wati. Customer numbers below are from Wati's public site.
+
 An end-to-end Go-To-Market automation engine for [Wati](https://wati.io), the world's leading WhatsApp-first conversational growth platform. This system turns fragmented tools, workflows, and data into a unified, intelligent revenue engine — leveraging automation and AI to enable revenue growth without headcount growth.
 
 ## Why This Exists

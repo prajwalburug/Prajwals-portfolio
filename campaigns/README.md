@@ -31,7 +31,7 @@ Yes. I've used Clay for account research, lead enrichment, waterfall enrichment,
 | [Agency Lead Gen](./agency-lead-gen) | Agency owners + service businesses | 10-12K emails | Consistent booking via 5-setter team | Infrastructure + team management |
 | [AI Personalization Workflow](./ai-personalization-workflow) | Multi-industry | Built once, reused across campaigns | Reduced manual research time 80% | Enrichment-to-personalization pipeline |
 
-## Interview FAQ
+## Lessons from the campaigns
 
 **Q: What was your best campaign?**
 A: Founder-led outbound targeting B2B SaaS companies. Personalization was based on founder content and business context rather than generic variables. It generated 30+ qualified discovery calls in about three months and taught me that relevance consistently outperforms heavy personalization.
